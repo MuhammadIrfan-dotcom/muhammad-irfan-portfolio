@@ -83,6 +83,27 @@
   );
   document.querySelectorAll("[data-count]").forEach((el) => statsIo.observe(el));
 
+  // Render work grid from shared project data → detail pages
+  const workGrid = document.getElementById("work-grid");
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  if (workGrid && Array.isArray(window.PORTFOLIO_PROJECTS)) {
+    workGrid.innerHTML = window.PORTFOLIO_PROJECTS.map((p) => {
+      const media = p.image
+        ? `<img src="${escHtml(p.image)}" alt="${escHtml(p.title)}" loading="lazy" />`
+        : `<div class="work-icon-fallback"><i class="${escHtml(p.icon || "fa-solid fa-layer-group")}"></i></div>`;
+      return `<a class="work-card" data-type="${escHtml(p.type || "web")}" href="project.html?id=${escHtml(p.id)}">
+          ${media}
+          <div class="work-body"><h3>${escHtml(p.title)}</h3><p>${escHtml(p.summary)}</p><span class="tag">${escHtml(p.tag || "")}</span></div>
+        </a>`;
+    }).join("");
+  }
+
   // Force work section + cards visible (reveal animation must not hide them)
   document.querySelectorAll("#work .work-card").forEach((card) => {
     card.classList.remove("pop");
@@ -103,13 +124,12 @@
 
   // Project filters
   const filterBtns = document.querySelectorAll(".filter-btn");
-  const cards = document.querySelectorAll(".work-card");
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       filterBtns.forEach((b) => b.classList.remove("is-on"));
       btn.classList.add("is-on");
       const f = btn.dataset.filter || "all";
-      cards.forEach((card) => {
+      document.querySelectorAll(".work-card").forEach((card) => {
         const type = card.dataset.type || "";
         const show = f === "all" || type === f;
         card.classList.toggle("is-hidden", !show);
